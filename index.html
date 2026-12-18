@@ -1224,6 +1224,20 @@
           const merged = { ...DEFAULT_STATE, ...parsed, user: { ...DEFAULT_STATE.user, ...(parsed.user || {}) }, profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) } };
           const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
           merged.trash = (merged.trash || []).filter(t => !t.deletedAt || t.deletedAt > cutoff);
+          // Upgrade older saved inquiries so media/comments/notes always show
+          (merged.findingsPosts || []).forEach(f => {
+            if (!f.media) f.media = f.mediaType === 'audio' ? { kind: 'audio', src: 'sample:audio', name: 'Sample audio' }
+              : f.mediaType === 'video' ? { kind: 'video', src: 'sample:video', name: 'Sample video' }
+              : { kind: 'photo', src: '/og-image.jpg', name: 'Sample photo' };
+            if (!Array.isArray(f.comments)) f.comments = [];
+            if (!Array.isArray(f.notes)) f.notes = [];
+          });
+          if (merged.activeScan && !merged.activeScan.media) {
+            const t = merged.activeScan.mediaType;
+            merged.activeScan.media = t === 'audio' ? { kind: 'audio', src: 'sample:audio', name: 'Sample audio' }
+              : t === 'video' ? { kind: 'video', src: 'sample:video', name: 'Sample video' }
+              : { kind: 'photo', src: '/og-image.jpg', name: 'Sample photo' };
+          }
           return merged;
         }
       } catch (e) {}
@@ -1984,7 +1998,7 @@
       const scan = state.activeScan;
       if (!scan) return;
       document.getElementById('resultsSubtitle').textContent = `${scan.fileName} · ${scan.mediaType.toUpperCase()} · ${scan.timestamp}`;
-      document.getElementById('resultsMedia').innerHTML = mediaPreviewHtml(scan.media, scan.fileName);
+      document.getElementById('resultsMedia').innerHTML = mediaPreviewHtml(scan.media || { kind: scan.mediaType, src: scan.mediaType === 'audio' ? 'sample:audio' : scan.mediaType === 'video' ? 'sample:video' : '/og-image.jpg', name: scan.fileName }, scan.fileName);
       const ai = scan.aiProbability;
       const verdictEl = document.getElementById('resultsVerdict');
       const aiInvolved = ai >= 50;
