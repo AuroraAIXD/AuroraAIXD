@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AuroraAIXD — AI Media Detection, Provenance & Community</title>
+<meta name="description" content="AuroraAIXD helps you check photos, audio, and video for AI-generation signals and provenance metadata, with a community findings feed and state-by-state legal directory." />
+<meta name="theme-color" content="#0b1026" />
+<meta property="og:title" content="AuroraAIXD — AI Media Detection & Provenance" />
+<meta property="og:description" content="Check media for AI-generation signals. View and play back inquiries. Join the community." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://auroraaixd-auroraaixd.vercel.app/og-image.jpg" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b1d;color:#e8ebff}
+  .grad{background:linear-gradient(120deg,#7c3aed,#db2777 45%,#06b6d4)}
+  .grad-text{background:linear-gradient(90deg,#a78bfa,#f472b6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:1.25rem}
+</style>
+</head>
+<body>
+<header class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between">
+  <a href="/website" class="flex items-center gap-3">
+    <img src="/logo.png" alt="AuroraAIXD logo" class="w-11 h-11 rounded-xl object-cover" />
+    <span class="font-extrabold text-lg tracking-tight">Aurora<span class="text-violet-400">AI</span><span class="text-cyan-300">XD</span></span>
+  </a>
+  <nav class="hidden sm:flex items-center gap-5 text-sm font-semibold text-slate-300">
+    <a href="#features" class="hover:text-white">Features</a>
+    <a href="#how" class="hover:text-white">How it works</a>
+    <a href="/privacy" class="hover:text-white">Privacy</a>
+    <a href="/" class="grad text-white px-4 py-2 rounded-xl">Open the App</a>
+  </nav>
+  <a href="/" class="sm:hidden grad text-white px-4 py-2 rounded-xl text-sm font-bold">Open App</a>
+</header>
+
+<main class="max-w-6xl mx-auto px-5">
+  <section class="text-center py-14 sm:py-20">
+    <img src="/logo.png" alt="AuroraAIXD shield logo" class="w-36 h-36 sm:w-44 sm:h-44 mx-auto rounded-[2rem] object-cover shadow-2xl" />
+    <h1 class="mt-8 text-4xl sm:text-6xl font-extrabold tracking-tight">Is it real, or is it <span class="grad-text">AI?</span></h1>
+    <p class="mt-5 max-w-2xl mx-auto text-slate-300 text-base sm:text-lg">AuroraAIXD checks photos, audio, and video for AI-generation signals and provenance metadata — then shows you exactly what it found, in plain language.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="grad text-white font-bold px-7 py-3.5 rounded-2xl text-base shadow-lg">Launch AuroraAIXD App</a>
+      <a href="#how" class="px-7 py-3.5 rounded-2xl font-bold border border-white/20 hover:bg-white/10">See how it works</a>
+    </div>
+    <p class="mt-4 text-xs text-slate-400">Free beta · Installable on phone &amp; desktop · Your files are analyzed on your device</p>
+  </section>
+
+  <section id="features" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-14">
+    <div class="card p-6"><div class="text-2xl">🔍</div><h3 class="font-bold mt-3">Real file-signal scans</h3><p class="text-sm text-slate-300 mt-1.5">Camera EXIF/XMP, AI-generator markers, C2PA Content Credentials, image size, integrity checks, and a SHA-256 fingerprint.</p></div>
+    <div class="card p-6"><div class="text-2xl">▶️</div><h3 class="font-bold mt-3">View &amp; play back inquiries</h3><p class="text-sm text-slate-300 mt-1.5">See the photo, hear the audio, watch the video — your uploads and other members' posted inquiries, right in the feed.</p></div>
+    <div class="card p-6"><div class="text-2xl">👥</div><h3 class="font-bold mt-3">Community &amp; profiles</h3><p class="text-sm text-slate-300 mt-1.5">Public or private profiles, profile pics and GIFs, private messages with approval controls, and hide/unhide on any post.</p></div>
+    <div class="card p-6"><div class="text-2xl">📥</div><h3 class="font-bold mt-3">Your own inbox</h3><p class="text-sm text-slate-300 mt-1.5">Approve message requests, hide or delete messages — deleted items are permanently removed after 30 days.</p></div>
+    <div class="card p-6"><div class="text-2xl">⚖️</div><h3 class="font-bold mt-3">State legal directory</h3><p class="text-sm text-slate-300 mt-1.5">AI and media-consent rules for every U.S. state, searchable in seconds.</p></div>
+    <div class="card p-6"><div class="text-2xl">🛡️</div><h3 class="font-bold mt-3">Honest results</h3><p class="text-sm text-slate-300 mt-1.5">A confidence meter plus the actual signals found. Beta estimate, never fake certainty — and the app says so.</p></div>
+  </section>
+
+  <section id="how" class="card p-6 sm:p-10 mb-14">
+    <h2 class="text-2xl sm:text-3xl font-extrabold">How it works</h2>
+    <ol class="mt-5 space-y-4 text-slate-200">
+      <li><strong class="text-white">1. Upload</strong> a photo, audio clip, or video — or capture live with your camera or microphone.</li>
+      <li><strong class="text-white">2. Scan</strong> — AuroraAIXD reads the file's metadata, provenance markers, and integrity signals on your device.</li>
+      <li><strong class="text-white">3. Decide</strong> — read the verdict, confidence meter, and signal list. Save it, email the report, or post it as a finding for the community to view and play back.</li>
+    </ol>
+    <a href="/" class="inline-block mt-7 grad text-white font-bold px-7 py-3.5 rounded-2xl">Try a free scan</a>
+  </section>
+
+  <section class="text-center pb-16">
+    <h2 class="text-2xl font-extrabold">Coming to app stores</h2>
+    <p class="text-slate-300 mt-2 max-w-xl mx-auto text-sm">AuroraAIXD is being prepared for the Microsoft Store and Samsung Galaxy Store. Until then, install it straight from your browser — open the app and choose “Add to Home screen.”</p>
+  </section>
+</main>
+
+<footer class="border-t border-white/10">
+  <div class="max-w-6xl mx-auto px-5 py-6 flex flex-wrap gap-3 items-center justify-between text-xs text-slate-400">
+    <span>© 2026 AuroraAIXD · Beta</span>
+    <span class="flex gap-4"><a href="/" class="hover:text-white">App</a><a href="/privacy" class="hover:text-white">Privacy</a><a href="/terms" class="hover:text-white">Terms</a></span>
+  </div>
+</footer>
+</body>
+</html>

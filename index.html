@@ -321,6 +321,8 @@
 
           <!-- Populated Outcome Sheet -->
           <div id="outcomeContent" class="hidden flex-1 flex flex-col space-y-4 fade-in">
+            <!-- Uploaded Media Preview / Playback -->
+            <div id="outcomeMedia"></div>
             <!-- Accuracy Meter -->
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
               <div class="flex items-center justify-between">
@@ -797,6 +799,16 @@
     </div>
 
 
+      <!-- Media Playback Modal -->
+      <div id="mediaModal" class="modal-card hidden w-full max-w-2xl bg-white rounded-2xl shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="font-bold text-slate-900" id="mediaModalTitle">Inquiry Media</h3>
+          <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="mediaModalContent"></div>
+        <div id="mediaModalCaption" class="text-xs text-slate-500"></div>
+      </div>
+
       <!-- Member Profile Modal -->
       <div id="memberProfileModal" class="modal-card hidden w-full max-w-md bg-white rounded-2xl shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-start justify-between">
@@ -1034,7 +1046,7 @@
           timestamp: '25 mins ago',
           title: 'Synthetic Voice-Cloning Scam Alert in Local Area',
           summary: 'Cross-referenced public FCC/FTC consumer advisories and 3 opt-in member audio uploads within 1 mile. Spectral artifacts indicate neural TTS voice cloning impersonating utility billing.',
-          sourceRef: 'Public Advisory + Opt-In Community'
+          sourceRef: 'Public Advisory + Opt-In Community', media: { kind: 'audio', src: '/sample-audio.wav', name: 'Sample advisory audio' }
         },
         {
           id: 'f-2',
@@ -1046,7 +1058,7 @@
           timestamp: '2 hours ago',
           title: 'Viral Local Storm Photo Flagged as Diffusion-Generated',
           summary: 'Missing camera EXIF/C2PA credentials and inconsistent shadow geometry detected across 5 shared copies. Verified against NOAA public weather radar showing clear skies during timestamp.',
-          sourceRef: 'NOAA Public Feed + Metadata Forensics'
+          sourceRef: 'NOAA Public Feed + Metadata Forensics', media: { kind: 'photo', src: '/og-image.jpg', name: 'Sample storm photo' }
         },
         {
           id: 'f-3',
@@ -1058,7 +1070,7 @@
           timestamp: '4 hours ago',
           title: 'Lip-Sync Artifact on Local Business Promo Clip',
           summary: 'Uploaded a 15-second reel from a neighborhood flyer QR code. AuroraAIXD flagged frame-level jaw warping and synthetic audio cadence.',
-          sourceRef: 'Member Verification'
+          sourceRef: 'Member Verification', media: { kind: 'video', src: '/sample-video.mp4', name: 'Sample promo clip' }
         },
         {
           id: 'f-4',
@@ -1070,7 +1082,7 @@
           timestamp: 'Yesterday',
           title: 'Verified Authentic: Community Park Event Photos',
           summary: 'Checked 4 photos from the weekend fundraiser—valid C2PA camera signatures intact and zero AI manipulation detected.',
-          sourceRef: 'Member Verification'
+          sourceRef: 'Member Verification', media: { kind: 'photo', src: '/logo.png', name: 'Sample event photo' }
         }
       ],
       communityPosts: [
@@ -1281,6 +1293,7 @@
           ? 'meter-bar h-full rounded-full bg-amber-500'
           : 'meter-bar h-full rounded-full bg-teal-500';
 
+      document.getElementById('outcomeMedia').innerHTML = mediaPreviewHtml(scan.media, scan.fileName);
       document.getElementById('verdictLabel').textContent = scan.verdict;
       document.getElementById('decoderSummary').textContent = scan.summary;
       document.getElementById('integrityLine').textContent = scan.integrityStatus;
@@ -1393,6 +1406,7 @@
         verdict,
         summary,
         integrityStatus: result.integrity,
+        media: state.selectedMedia || null,
         originData: {
           c2pa: result.c2pa,
           radiusMatch: 'Community cross-check is local to this device in the beta (no shared 1-mile database yet)'
@@ -1536,6 +1550,7 @@
             <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.summary)}</p>
           </div>
 
+          ${p.media ? `<div>${mediaPreviewHtml(p.media, p.title)}</div>` : ''}
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold uppercase">${escapeHtml(p.mediaType)}</span>
             <span class="font-bold text-indigo-700 flex items-center gap-1">
@@ -1772,6 +1787,7 @@
               <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.fileName || item.title)}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(item.verdict || item.summary)} · ${escapeHtml(item.timestamp)}</div>
             </div>
+            ${item.media ? `<button type="button" data-view-media-history="${item.id}" class="view-media-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold shrink-0">View / Play</button>` : ''}
             <button type="button" data-delete-history="${item.id}" class="delete-history-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold shrink-0">Delete</button>
           </div>
         `).join('');
@@ -1836,6 +1852,44 @@
       lucide.createIcons();
     }
 
+
+
+    // ==================== MEDIA PREVIEW / PLAYBACK ====================
+    function captureSelectedMedia(file) {
+      if (!file) { state.selectedMedia = null; return; }
+      const kind = file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('video/') ? 'video' : 'photo';
+      if (file.size > 3 * 1024 * 1024) {
+        state.selectedMedia = { kind, src: URL.createObjectURL(file), name: file.name, sessionOnly: true };
+        showToast('Large file: preview works now, but it is too big to save on this device for later playback.', 'warn');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => { state.selectedMedia = { kind, src: reader.result, name: file.name }; saveState(); };
+      reader.readAsDataURL(file);
+    }
+    function mediaPreviewHtml(media, title) {
+      if (!media || !media.src) return '';
+      const label = escapeHtml(media.name || title || 'Inquiry media');
+      if (media.kind === 'audio') {
+        return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i> Listen: ${label}</div>
+          <audio controls preload="metadata" src="${media.src}" class="w-full"></audio></div>`;
+      }
+      if (media.kind === 'video') {
+        return `<div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+          <video controls preload="metadata" playsinline src="${media.src}" class="w-full max-h-72"></video>
+          <div class="px-3 py-2 text-[11px] font-bold text-slate-600 bg-slate-50">Watch: ${label}</div></div>`;
+      }
+      return `<button type="button" data-view-media-src="${media.src}" data-view-media-kind="photo" data-view-media-title="${label}" class="view-media-btn block w-full rounded-xl overflow-hidden border border-slate-200 text-left">
+        <img src="${media.src}" alt="${label}" class="w-full max-h-72 object-cover" />
+        <span class="block px-3 py-2 text-[11px] font-bold text-slate-600 bg-slate-50">View photo: ${label} (tap to enlarge)</span></button>`;
+    }
+    function openMediaModal(media, title, caption) {
+      document.getElementById('mediaModalTitle').textContent = title || 'Inquiry Media';
+      document.getElementById('mediaModalContent').innerHTML = mediaPreviewHtml(media, title);
+      document.getElementById('mediaModalCaption').textContent = caption || '';
+      openModal('mediaModal');
+    }
 
     // ==================== PROFILES & MESSAGES ====================
     const SEX_OPTIONS = ['', 'Female', 'Male', 'Non-binary', 'Genderqueer', 'Genderfluid', 'Agender', 'Bigender', 'Demigirl', 'Demiboy', 'Two-Spirit', 'Intersex', 'Transgender woman', 'Transgender man', 'Questioning', 'Prefer not to say'];
@@ -2068,12 +2122,13 @@
         if (!f) return;
         const kb = Math.max(1, Math.round(f.size / 1024));
         window.__auroraSelectedFile = f;
+        captureSelectedMedia(f);
         state.selectedFile = { name: f.name, sizeLabel: kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB` };
         renderScanControls();
         showToast(`Loaded "${f.name}" for inspection.`, 'info');
       });
       document.getElementById('clearFileBtn').addEventListener('click', () => {
-        state.selectedFile = null; window.__auroraSelectedFile = null;
+        state.selectedFile = null; window.__auroraSelectedFile = null; state.selectedMedia = null;
         document.getElementById('mediaFileInput').value = '';
         renderScanControls();
       });
@@ -2084,6 +2139,7 @@
           video: { name: 'local_news_clip_hd.mp4', sizeLabel: '8.4 MB' }
         };
         window.__auroraSelectedFile = null;
+        state.selectedMedia = { kind: state.mediaType, src: state.mediaType === 'audio' ? '/sample-audio.wav' : state.mediaType === 'video' ? '/sample-video.mp4' : '/og-image.jpg', name: 'Built-in sample media' };
         state.selectedFile = samples[state.mediaType];
         renderScanControls();
         showToast(`Loaded sample ${state.mediaType} file.`, 'info');
@@ -2139,7 +2195,7 @@
           id: 'f-' + Date.now(), author: state.user.name, isBot: false,
           mediaType: s.mediaType, accuracyScore: s.accuracyScore,
           distanceMiles: 'This device', timestamp: 'Just now',
-          title: s.verdict, summary: s.summary, sourceRef: 'Member Verification'
+          title: s.verdict, summary: s.summary, sourceRef: 'Member Verification', media: s.media || null
         });
         saveState(); setView('forum'); setForumTab('findings');
         showToast('Finding posted to your local feed.', 'success');
@@ -2223,6 +2279,16 @@
 
       // Delegated clicks for dynamically rendered content
       document.addEventListener('click', (e) => {
+        const viewMediaBtn = e.target.closest('.view-media-btn');
+        if (viewMediaBtn && viewMediaBtn.dataset.viewMediaSrc) {
+          openMediaModal({ kind: viewMediaBtn.dataset.viewMediaKind, src: viewMediaBtn.dataset.viewMediaSrc, name: viewMediaBtn.dataset.viewMediaTitle }, viewMediaBtn.dataset.viewMediaTitle);
+          return;
+        }
+        if (viewMediaBtn && viewMediaBtn.dataset.viewMediaHistory) {
+          const item = state.history.find(h => h.id === viewMediaBtn.dataset.viewMediaHistory);
+          if (item && item.media) openMediaModal(item.media, item.fileName || item.title, item.verdict || '');
+          return;
+        }
         const hideToggle = e.target.closest('.hide-toggle-btn');
         if (hideToggle) {
           const id = hideToggle.dataset.hideToggle;
@@ -2409,6 +2475,7 @@
           const f = e.dataTransfer.files && e.dataTransfer.files[0];
           if (!f) return;
           window.__auroraSelectedFile = f;
+        captureSelectedMedia(f);
           const kb = Math.max(1, Math.round(f.size / 1024));
           state.selectedFile = { name: f.name, sizeLabel: kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB` };
           renderScanControls();
