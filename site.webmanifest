@@ -1,0 +1,10 @@
+{
+  "name": "AuroraAIXD",
+  "short_name": "AuroraAIXD",
+  "description": "AI media detection, provenance and community platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
