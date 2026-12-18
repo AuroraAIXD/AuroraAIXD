@@ -592,7 +592,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="font-bold text-sm text-slate-900">Need Extra Detection Coins or Billing Assistance?</div>
-          <p class="text-xs text-slate-500 mt-0.5">Add demo coins instantly to test more scans, or contact our support team at <a href="mailto:support@auroraaixd.com" class="text-indigo-600 font-semibold underline">support@auroraaixd.com</a>.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Add demo coins instantly to test more scans, or contact our support team at <a href="mailto:MichaelMitchell0112@gmail.com?subject=%5BAuroraAIXD%20Support%5D%20" class="text-indigo-600 font-semibold underline">MichaelMitchell0112@gmail.com</a>.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" data-topup="10" class="topup-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">+10 Coins ($4.99)</button>
@@ -615,6 +615,11 @@
           <input id="ownerCodeInput" type="password" placeholder="Owner code" autocomplete="current-password" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <button type="submit" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold">Owner Sign In</button>
         </form>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="https://mail.google.com/mail/u/0/#search/subject%3A%22AuroraAIXD%20Support%22" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">📧 Open Support Inbox (your Gmail)</a>
+          <a href="mailto:MichaelMitchell0112@gmail.com?subject=%5BAuroraAIXD%20Support%5D%20Test" class="px-3.5 py-2 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-bold">Send test support email</a>
+        </div>
+        <p class="text-[11px] text-slate-500">Support email for AuroraAIXD goes to your personal Gmail with subject tag [AuroraAIXD Support], so you can find it fast.</p>
         <button type="button" id="ownerLogoutBtn" class="hidden text-xs font-bold text-rose-600 hover:underline">Sign out of owner access</button>
       </div>
 
@@ -741,7 +746,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <div>&copy; 2026 <strong>AuroraAIXD</strong> (AuroraaiXD.com). Built for transparent AI detection &amp; digital peace of mind.</div>
       <div class="flex items-center gap-4">
-        <a href="mailto:support@auroraaixd.com" class="hover:text-indigo-600 font-medium">support@auroraaixd.com</a>
+        <a href="mailto:MichaelMitchell0112@gmail.com?subject=%5BAuroraAIXD%20Support%5D%20" class="hover:text-indigo-600 font-medium">MichaelMitchell0112@gmail.com</a>
         <button type="button" id="footerLegalBtn" class="hover:text-indigo-600 font-medium">State &amp; Federal Rules</button>
       </div>
     </div>
@@ -1205,7 +1210,7 @@
         {
           id: 'b-1',
           sender: 'bot',
-          text: 'Welcome to AuroraAIXD! On the Free tier, I can help you with membership plans, coin pricing, app features, or connect you with our team at support@auroraaixd.com. Upgrade to a paid tier to unlock full AI-detection chat analysis.',
+          text: 'Welcome to AuroraAIXD! On the Free tier, I can help you with membership plans, coin pricing, app features, or connect you with our team at MichaelMitchell0112@gmail.com. Upgrade to a paid tier to unlock full AI-detection chat analysis.',
           time: 'Just now'
         }
       ]
@@ -1780,13 +1785,13 @@
         if ((q.includes('how') && (q.includes('scan') || q.includes('upload') || q.includes('use') || q.includes('run'))) || q.includes('get started')) {
           reply = 'Easy: on the Scan tab, pick Photo, Audio, or Video, upload a file (or tap Load Sample Media to try it), then tap the big Run Scan button. Your result, signals found, and confidence meter appear in the Detection Outcome Sheet. Photo scans cost 1 coin and free accounts start with 3.';
         } else if (q.includes('detect') || q.includes('video') || q.includes('scan') || q.includes('malware') || q.includes('fake') || q.includes('deepfake')) {
-          reply = 'On the Free tier, I cannot perform AI detection inquiries or analyze media. Please upgrade to Explorer ($9.99/mo), Investigator ($24.99/mo), or Guardian Pro ($49.99/mo) in the Plans tab—or email support@auroraaixd.com for membership assistance.';
+          reply = 'On the Free tier, I cannot perform AI detection inquiries or analyze media. Please upgrade to Explorer ($9.99/mo), Investigator ($24.99/mo), or Guardian Pro ($49.99/mo) in the Plans tab—or email MichaelMitchell0112@gmail.com for membership assistance.';
         } else if (q.includes('email') || q.includes('complaint') || q.includes('support') || q.includes('billing') || q.includes('payment')) {
-          reply = 'For subscription questions, payment issues, or complaints, you can reach the AuroraAIXD support team directly at support@auroraaixd.com. Paid members also receive priority email turnaround.';
+          reply = 'For subscription questions, payment issues, or complaints, you can reach the AuroraAIXD support team directly at MichaelMitchell0112@gmail.com. Paid members also receive priority email turnaround.';
         } else if (q.includes('coin') || q.includes('token') || q.includes('price') || q.includes('tier') || q.includes('plan') || q.includes('membership')) {
           reply = 'AuroraAIXD uses a coin system: Photo scans cost 1 coin, Audio costs 2 coins, and Video costs 4 coins (paid tiers only). Free accounts include 3 starter coins; paid tiers start at $9.99/mo (50 coins), $24.99/mo (200 coins), and $49.99/mo (500 coins).';
         } else {
-          reply = 'As a Free member, I can answer questions about AuroraAIXD memberships, coin pricing, app features, or refer you to support@auroraaixd.com. Upgrade anytime in the Plans tab to unlock full AI detection assistance!';
+          reply = 'As a Free member, I can answer questions about AuroraAIXD memberships, coin pricing, app features, or refer you to MichaelMitchell0112@gmail.com. Upgrade anytime in the Plans tab to unlock full AI detection assistance!';
         }
       } else {
         if (q.includes('accuracy') || q.includes('meter')) {
@@ -1800,7 +1805,7 @@
         } else if (q.includes('trash') || q.includes('30') || q.includes('delete') || q.includes('history')) {
           reply = 'Any deleted post, inquiry, or chat log is moved to your 30-Day Recovery Trash inside History. You have 30 days to restore it before AuroraAIXD permanently deletes it.';
         } else {
-          reply = `Got it! Based on AuroraAIXD forensics & public federal/state advisories for ${STATE_LAWS[state.user.state].name}: verify embedded C2PA credentials first, run media through our Scan tab, and check the Legal & States directory for local consent rules. Need human help? Email support@auroraaixd.com.`;
+          reply = `Got it! Based on AuroraAIXD forensics & public federal/state advisories for ${STATE_LAWS[state.user.state].name}: verify embedded C2PA credentials first, run media through our Scan tab, and check the Legal & States directory for local consent rules. Need human help? Email MichaelMitchell0112@gmail.com.`;
         }
       }
 
@@ -2486,7 +2491,7 @@
       // Report modal
       document.getElementById('submitReportBtn').addEventListener('click', () => {
         closeAllModals();
-        showToast('Report recorded on this device. Email support@auroraaixd.com for urgent abuse.', 'success');
+        showToast('Report recorded on this device. Email MichaelMitchell0112@gmail.com for urgent abuse.', 'success');
       });
 
       // Modal close buttons + backdrop
