@@ -904,6 +904,7 @@
       </div>
   </div>
 
+  <script src="/sample-media.js"></script>
   <script>
     // ==================== GROUNDED STATE LAWS & DATA ====================
     const STATE_LAWS = {
@@ -1113,7 +1114,7 @@
           timestamp: '25 mins ago',
           title: 'Synthetic Voice-Cloning Scam Alert in Local Area',
           summary: 'Cross-referenced public FCC/FTC consumer advisories and 3 opt-in member audio uploads within 1 mile. Spectral artifacts indicate neural TTS voice cloning impersonating utility billing.',
-          sourceRef: 'Public Advisory + Opt-In Community', media: { kind: 'audio', src: '/sample-audio.wav', name: 'Sample advisory audio' }, comments: [{ author: 'Marcus_D', text: 'Heard a similar call yesterday — thanks for flagging.', timestamp: '10 mins ago' }], notes: [], allowComments: true, allowNotes: true, allowBot: true
+          sourceRef: 'Public Advisory + Opt-In Community', media: { kind: 'audio', src: 'sample:audio', name: 'Sample advisory audio' }, comments: [{ author: 'Marcus_D', text: 'Heard a similar call yesterday — thanks for flagging.', timestamp: '10 mins ago' }], notes: [], allowComments: true, allowNotes: true, allowBot: true
         },
         {
           id: 'f-2',
@@ -1137,7 +1138,7 @@
           timestamp: '4 hours ago',
           title: 'Lip-Sync Artifact on Local Business Promo Clip',
           summary: 'Uploaded a 15-second reel from a neighborhood flyer QR code. AuroraAIXD flagged frame-level jaw warping and synthetic audio cadence.',
-          sourceRef: 'Member Verification', media: { kind: 'video', src: '/sample-video.mp4', name: 'Sample promo clip' }, comments: [{ author: 'Devon_K', text: 'The jaw warp at 0:07 is wild.', timestamp: '3 hours ago' }], notes: [], allowComments: true, allowNotes: false, allowBot: true
+          sourceRef: 'Member Verification', media: { kind: 'video', src: 'sample:video', name: 'Sample promo clip' }, comments: [{ author: 'Devon_K', text: 'The jaw warp at 0:07 is wild.', timestamp: '3 hours ago' }], notes: [], allowComments: true, allowNotes: false, allowBot: true
         },
         {
           id: 'f-4',
@@ -2020,6 +2021,9 @@
     }
     function mediaPreviewHtml(media, title) {
       if (!media || !media.src) return '';
+      if (media.src === 'sample:audio') media = { ...media, src: window.AURORA_SAMPLE_AUDIO || '' };
+      if (media.src === 'sample:video') media = { ...media, src: window.AURORA_SAMPLE_VIDEO || '' };
+      if (!media.src) return '';
       const label = escapeHtml(media.name || title || 'Inquiry media');
       if (media.kind === 'audio') {
         return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
@@ -2293,7 +2297,7 @@
           video: { name: 'local_news_clip_hd.mp4', sizeLabel: '8.4 MB' }
         };
         window.__auroraSelectedFile = null;
-        state.selectedMedia = { kind: state.mediaType, src: state.mediaType === 'audio' ? '/sample-audio.wav' : state.mediaType === 'video' ? '/sample-video.mp4' : '/og-image.jpg', name: 'Built-in sample media' };
+        state.selectedMedia = { kind: state.mediaType, src: state.mediaType === 'audio' ? 'sample:audio' : state.mediaType === 'video' ? 'sample:video' : '/og-image.jpg', name: 'Built-in sample media' };
         state.selectedFile = samples[state.mediaType];
         renderScanControls();
         showToast(`Loaded sample ${state.mediaType} file.`, 'info');
