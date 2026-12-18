@@ -56,7 +56,7 @@
         <img src="/logo.png" alt="AuroraAIXD logo" class="w-10 h-10 rounded-xl shadow-sm shrink-0 object-cover" />
         <div class="leading-tight">
           <div class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">Aurora<span class="text-indigo-600">AI</span><span class="text-teal-600">XD</span></div>
-          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">AuroraaiXD.com</div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">AI Media Detection &amp; Provenance</div>
         </div>
       </button>
 
@@ -1034,7 +1034,7 @@
       document.getElementById('headerTier').textContent = tierObj.id === 'free' ? 'Free' : tierObj.name.replace(/^Tier \d:\s*/, '');
       document.getElementById('stateSelector').value = state.user.state;
       document.getElementById('statStateBadge').textContent = state.user.state;
-      document.getElementById('statScansCount').textContent = state.history.filter(h => h.kind === 'scan').length;
+      document.getElementById('statScansCount').textContent = new Set([...state.history.filter(h => h.kind === 'scan').map(h => h.id), ...(state.activeScan ? [state.activeScan.id] : [])]).size;
       document.getElementById('statRadiusCount').textContent = state.findingsPosts.length;
       document.getElementById('trashCountBadge').textContent = state.trash.length;
     }
@@ -1483,7 +1483,9 @@
       let reply = '';
 
       if (isFree) {
-        if (q.includes('detect') || q.includes('video') || q.includes('scan') || q.includes('malware') || q.includes('fake') || q.includes('deepfake')) {
+        if ((q.includes('how') && (q.includes('scan') || q.includes('upload') || q.includes('use') || q.includes('run'))) || q.includes('get started')) {
+          reply = 'Easy: on the Scan tab, pick Photo, Audio, or Video, upload a file (or tap Load Sample Media to try it), then tap the big Run Scan button. Your result, signals found, and confidence meter appear in the Detection Outcome Sheet. Photo scans cost 1 coin and free accounts start with 3.';
+        } else if (q.includes('detect') || q.includes('video') || q.includes('scan') || q.includes('malware') || q.includes('fake') || q.includes('deepfake')) {
           reply = 'On the Free tier, I cannot perform AI detection inquiries or analyze media. Please upgrade to Explorer ($9.99/mo), Investigator ($24.99/mo), or Guardian Pro ($49.99/mo) in the Plans tab—or email support@auroraaixd.com for membership assistance.';
         } else if (q.includes('email') || q.includes('complaint') || q.includes('support') || q.includes('billing') || q.includes('payment')) {
           reply = 'For subscription questions, payment issues, or complaints, you can reach the AuroraAIXD support team directly at support@auroraaixd.com. Paid members also receive priority email turnaround.';
