@@ -604,6 +604,20 @@
 
     <!-- ==================== VIEW 5: PROFILE & MESSAGES ==================== -->
     <section id="view-profile" class="view-section hidden space-y-5 fade-in">
+      <div class="bg-gradient-to-r from-amber-50 to-violet-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-extrabold text-slate-900 flex items-center gap-2">👑 Creator / Owner Login</h3>
+          <span id="ownerStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">Not signed in as owner</span>
+        </div>
+        <p class="text-xs text-slate-600">Owner access unlocks the highest tier, unlimited coins/tokens, and everything in the app. Keep your owner code private.</p>
+        <form id="ownerLoginForm" class="grid sm:grid-cols-[1fr_1fr_auto] gap-2">
+          <input id="ownerEmailInput" type="email" placeholder="Owner email" autocomplete="username" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <input id="ownerCodeInput" type="password" placeholder="Owner code" autocomplete="current-password" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold">Owner Sign In</button>
+        </form>
+        <button type="button" id="ownerLogoutBtn" class="hidden text-xs font-bold text-rose-600 hover:underline">Sign out of owner access</button>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="user-circle" class="w-5 h-5 text-indigo-600"></i> My Profile &amp; Messages</h2>
         <p class="text-xs text-slate-500 mt-1">Create your profile, choose public or private, control who can message you, and manage your inbox. Beta note: profiles and messages are saved on this device until shared accounts launch.</p>
@@ -1050,6 +1064,15 @@
           '1-Mile Radius Alerts + 30-Day History'
         ]
       },
+      creator: {
+        id: 'creator',
+        name: 'Creator / Owner',
+        price: 'Owner',
+        period: '',
+        coinsGrant: 999999,
+        badgeClass: 'bg-amber-100 text-amber-800',
+        features: ['Unlimited coins / tokens','Highest tier — everything unlocked','Creator & owner access']
+      },
       guardian: {
         id: 'guardian',
         name: 'Tier 3: Guardian Pro',
@@ -1071,6 +1094,7 @@
     // ==================== APP STATE ====================
     const DEFAULT_STATE = {
       view: 'scan',
+      owner: false,
       forumTab: 'findings',
       mediaType: 'photo',
       inputMode: 'upload',
@@ -1273,7 +1297,7 @@
     }
 
     function renderHeader() {
-      document.getElementById('headerCoins').textContent = state.user.coins;
+      document.getElementById('headerCoins').textContent = state.owner ? '∞' : state.user.coins;
       const tierObj = TIERS[state.user.tier];
       document.getElementById('headerTier').textContent = tierObj.id === 'free' ? 'Free' : tierObj.name.replace(/^Tier \d:\s*/, '');
       document.getElementById('stateSelector').value = state.user.state;
@@ -1440,7 +1464,7 @@
         return;
       }
       const cost = COIN_COSTS[state.mediaType];
-      if (state.user.coins < cost) {
+      if (!state.owner && state.user.coins < cost) {
         showToast(`Not enough coins! This ${state.mediaType} scan costs ${cost} coin(s).`, 'error');
         setView('plans');
         return;
@@ -1448,7 +1472,7 @@
       const sourceLabel = state.inputMode === 'live'
         ? (state.liveCapturedLabel || `Live_${state.mediaType}_${Date.now().toString().slice(-4)}`)
         : (state.selectedFile ? state.selectedFile.name : `Sample_${state.mediaType}_upload`);
-      state.user.coins -= cost;
+      if (!state.owner) state.user.coins -= cost; else state.user.coins = 999999;
       showToast('Analyzing file signals...', 'info');
       const result = await analyzeFileSignals(window.__auroraSelectedFile || null);
       const aiProb = result.aiScore;
@@ -1485,7 +1509,7 @@
       saveState();
       renderAll();
       openResultsPopup();
-      showToast(`Scan complete! Used ${cost} coin(s). Remaining: ${state.user.coins}.`, 'success');
+      showToast(state.owner ? 'Scan complete! Owner access: unlimited coins.' : `Scan complete! Used ${cost} coin(s). Remaining: ${state.user.coins}.`, 'success');
     }
 
     // Live capture handlers
@@ -1804,7 +1828,7 @@
 
     function renderPlans() {
       const grid = document.getElementById('plansGrid');
-      grid.innerHTML = Object.values(TIERS).map(t => {
+      grid.innerHTML = Object.values(TIERS).filter(t => t.id !== 'creator').map(t => {
         const isCurrent = state.user.tier === t.id;
         return `
           <div class="rounded-2xl border ${t.popular ? 'border-indigo-500 shadow-md ring-2 ring-indigo-100' : 'border-slate-200 shadow-sm'} bg-white p-5 flex flex-col justify-between gap-4 relative">
@@ -1918,13 +1942,35 @@
       renderForum();
       renderLegalDirectory();
       renderPlans();
-      renderProfile();
+      renderProfile(); renderOwnerStatus();
       renderInbox();
       lucide.createIcons();
     }
 
 
 
+
+
+    // ==================== CREATOR / OWNER LOGIN ====================
+    const OWNER_HASH = 'd827e8e9d1bf1b288ecb673c0948ff2354ea83ced11bb3cfc7107e8daf1a86b3';
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function renderOwnerStatus() {
+      const badge = document.getElementById('ownerStatusBadge');
+      const logout = document.getElementById('ownerLogoutBtn');
+      if (!badge) return;
+      if (state.owner) {
+        badge.textContent = '👑 Creator / Owner — Unlimited';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400 text-amber-950';
+        if (logout) logout.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Not signed in as owner';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600';
+        if (logout) logout.classList.add('hidden');
+      }
+    }
 
     // ==================== RESULTS POPUP, COMMENTS & NOTES ====================
     function botCommentForScan(scan) {
@@ -2758,6 +2804,31 @@
         }
       });
 
+      document.getElementById('ownerLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('ownerEmailInput').value.trim().toLowerCase();
+        const code = document.getElementById('ownerCodeInput').value.trim().toUpperCase();
+        const hash = await sha256Hex(email + ':' + code);
+        if (hash === OWNER_HASH) {
+          state.owner = true;
+          state.user.tier = 'creator';
+          state.user.coins = 999999;
+          state.user.name = 'Michael Mitchell';
+          state.profile.displayName = 'Michael Mitchell';
+          document.getElementById('ownerCodeInput').value = '';
+          saveState(); renderAll();
+          showToast('Welcome back, Creator! Highest tier + unlimited coins unlocked.', 'success');
+        } else {
+          showToast('Owner email or code did not match. Check both and try again.', 'error');
+        }
+      });
+      document.getElementById('ownerLogoutBtn').addEventListener('click', () => {
+        state.owner = false;
+        state.user.tier = 'free';
+        state.user.coins = 3;
+        saveState(); renderAll();
+        showToast('Signed out of owner access.', 'info');
+      });
       document.getElementById('viewResultsBtn').addEventListener('click', openResultsPopup);
       document.getElementById('resultsSaveBtn').addEventListener('click', () => document.getElementById('saveHistoryBtn').click());
       document.getElementById('resultsPostBtn').addEventListener('click', () => { closeAllModals(); document.getElementById('shareFindingBtn').click(); });
