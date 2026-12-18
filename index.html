@@ -41,6 +41,14 @@
     .dropdown-menu {
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
     }
+    .view-section article, .view-section .shadow-sm { transition: transform .18s ease, box-shadow .18s ease; }
+    .view-section article:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(79,70,229,.14); }
+    .meter-anim { transition: width .9s cubic-bezier(.22,1,.36,1); }
+    .live-dot { width:8px;height:8px;border-radius:9999px;background:#10b981;display:inline-block;animation:livePulse 1.6s infinite; }
+    @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)} 70%{box-shadow:0 0 0 7px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+    .results-pop { animation: popIn .28s cubic-bezier(.22,1,.36,1); }
+    @keyframes popIn { from{opacity:0;transform:scale(.96) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    button { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -375,6 +383,9 @@
               </div>
             </div>
 
+            <button type="button" id="viewResultsBtn" class="w-full py-3 rounded-xl aurora-gradient text-white text-sm font-extrabold shadow-md hover:opacity-95 flex items-center justify-center gap-2">
+              <i data-lucide="gauge" class="w-4 h-4"></i> View Full Results
+            </button>
             <!-- Save / Export Actions -->
             <div class="pt-2 mt-auto grid grid-cols-3 gap-2">
               <button type="button" id="saveHistoryBtn" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1 transition">
@@ -423,7 +434,7 @@
       <div id="forum-findings" class="forum-panel space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Current Findings &amp; 1-Mile Radius Feed</h2>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="live-dot"></span> Current Findings &amp; 1-Mile Radius Feed <span class="text-[10px] font-bold text-teal-600 uppercase tracking-wide">Live</span></h2>
             <p class="text-xs text-slate-500">Up-to-date AI Helper Bot advisories from public/government sources and opt-in member detections within 1 mile.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -659,6 +670,22 @@
             </label>
           </div>
 
+          <div class="rounded-xl bg-indigo-50/60 border border-indigo-100 p-3.5 space-y-3">
+            <div class="text-xs font-extrabold text-slate-800">Who can interact with my posts &amp; results?</div>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="profileAllowUserComments" class="mt-0.5 rounded text-indigo-600" />
+              <span class="text-xs"><span class="font-bold text-slate-800">Allow members to comment</span><br /><span class="text-slate-500">Other users can comment on your inquiries, posts, and shared results.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="profileAllowUserNotes" class="mt-0.5 rounded text-indigo-600" />
+              <span class="text-xs"><span class="font-bold text-slate-800">Allow members to add notes</span><br /><span class="text-slate-500">Other users can attach notes to your posts and results.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="profileAllowBotComments" class="mt-0.5 rounded text-indigo-600" />
+              <span class="text-xs"><span class="font-bold text-slate-800">Allow Aurora AI Helper Bot</span><br /><span class="text-slate-500">The helper bot can comment and add guidance notes on your results and posts.</span></span>
+            </label>
+          </div>
+
           <button type="button" id="saveProfileBtn" class="w-full py-2.5 rounded-xl aurora-gradient text-white text-sm font-bold hover:opacity-95">Save Profile</button>
         </div>
 
@@ -798,6 +825,46 @@
       </div>
     </div>
 
+
+      <!-- Scan Results Popup -->
+      <div id="resultsModal" class="modal-card hidden w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto results-pop">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2"><span class="live-dot"></span> Scan Results</h3>
+            <div id="resultsSubtitle" class="text-xs text-slate-500"></div>
+          </div>
+          <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="resultsMedia"></div>
+        <div id="resultsVerdict" class="rounded-2xl p-4 text-center"></div>
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700"><span>AI usage likelihood</span><span id="resultsAiPct"></span></div>
+            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden mt-1"><div id="resultsAiBar" class="meter-anim h-full rounded-full" style="width:0%"></div></div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-0.5"><span>Likely human / real</span><span>Likely AI</span></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700"><span>Analysis accuracy / confidence</span><span id="resultsAccPct"></span></div>
+            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden mt-1"><div id="resultsAccBar" class="meter-anim h-full rounded-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-cyan-400" style="width:0%"></div></div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-0.5"><span>Less certain</span><span>More certain</span></div>
+          </div>
+        </div>
+        <p id="resultsSummary" class="text-xs text-slate-600 leading-relaxed bg-violet-50/60 border border-violet-100 rounded-xl p-3"></p>
+        <div id="resultsBotNote"></div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-800">My notes on this result</div>
+          <div id="resultsNotes" class="space-y-1.5"></div>
+          <form id="resultsNoteForm" class="flex gap-2">
+            <input id="resultsNoteInput" type="text" maxlength="300" placeholder="Add a note about this result..." class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Add note</button>
+          </form>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="resultsSaveBtn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Save</button>
+          <button type="button" id="resultsPostBtn" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Post finding</button>
+          <button type="button" class="close-modal-btn py-2.5 rounded-xl aurora-gradient text-white text-xs font-bold">Done</button>
+        </div>
+      </div>
 
       <!-- Media Playback Modal -->
       <div id="mediaModal" class="modal-card hidden w-full max-w-2xl bg-white rounded-2xl shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1018,7 +1085,7 @@
       profile: {
         displayName: 'You', bio: '', age: '', showAge: false,
         sex: '', pronouns: '', pronounsCustom: '', showSex: false,
-        visibility: 'public', approveMessages: true, avatar: ''
+        visibility: 'public', approveMessages: true, avatar: '', allowUserComments: true, allowUserNotes: true, allowBotComments: true
       },
       profiles: [
         { name: 'Elena_M', bio: 'Media literacy teacher. I check before I share.', age: 34, showAge: true, sex: 'Female', pronouns: 'she/her', showSex: true, visibility: 'public', approveMessages: true, avatar: 'default:1', tierBadge: 'Investigator' },
@@ -1046,7 +1113,7 @@
           timestamp: '25 mins ago',
           title: 'Synthetic Voice-Cloning Scam Alert in Local Area',
           summary: 'Cross-referenced public FCC/FTC consumer advisories and 3 opt-in member audio uploads within 1 mile. Spectral artifacts indicate neural TTS voice cloning impersonating utility billing.',
-          sourceRef: 'Public Advisory + Opt-In Community', media: { kind: 'audio', src: '/sample-audio.wav', name: 'Sample advisory audio' }
+          sourceRef: 'Public Advisory + Opt-In Community', media: { kind: 'audio', src: '/sample-audio.wav', name: 'Sample advisory audio' }, comments: [{ author: 'Marcus_D', text: 'Heard a similar call yesterday — thanks for flagging.', timestamp: '10 mins ago' }], notes: [], allowComments: true, allowNotes: true, allowBot: true
         },
         {
           id: 'f-2',
@@ -1058,7 +1125,7 @@
           timestamp: '2 hours ago',
           title: 'Viral Local Storm Photo Flagged as Diffusion-Generated',
           summary: 'Missing camera EXIF/C2PA credentials and inconsistent shadow geometry detected across 5 shared copies. Verified against NOAA public weather radar showing clear skies during timestamp.',
-          sourceRef: 'NOAA Public Feed + Metadata Forensics', media: { kind: 'photo', src: '/og-image.jpg', name: 'Sample storm photo' }
+          sourceRef: 'NOAA Public Feed + Metadata Forensics', media: { kind: 'photo', src: '/og-image.jpg', name: 'Sample storm photo' }, comments: [], notes: [{ author: 'Elena_M', text: 'Shadows point two directions in this one.', timestamp: '1 hour ago' }], allowComments: true, allowNotes: true, allowBot: true
         },
         {
           id: 'f-3',
@@ -1070,7 +1137,7 @@
           timestamp: '4 hours ago',
           title: 'Lip-Sync Artifact on Local Business Promo Clip',
           summary: 'Uploaded a 15-second reel from a neighborhood flyer QR code. AuroraAIXD flagged frame-level jaw warping and synthetic audio cadence.',
-          sourceRef: 'Member Verification', media: { kind: 'video', src: '/sample-video.mp4', name: 'Sample promo clip' }
+          sourceRef: 'Member Verification', media: { kind: 'video', src: '/sample-video.mp4', name: 'Sample promo clip' }, comments: [{ author: 'Devon_K', text: 'The jaw warp at 0:07 is wild.', timestamp: '3 hours ago' }], notes: [], allowComments: true, allowNotes: false, allowBot: true
         },
         {
           id: 'f-4',
@@ -1082,7 +1149,7 @@
           timestamp: 'Yesterday',
           title: 'Verified Authentic: Community Park Event Photos',
           summary: 'Checked 4 photos from the weekend fundraiser—valid C2PA camera signatures intact and zero AI manipulation detected.',
-          sourceRef: 'Member Verification', media: { kind: 'photo', src: '/logo.png', name: 'Sample event photo' }
+          sourceRef: 'Member Verification', media: { kind: 'photo', src: '/logo.png', name: 'Sample event photo' }, comments: [], notes: [], allowComments: false, allowNotes: true, allowBot: false
         }
       ],
       communityPosts: [
@@ -1407,6 +1474,7 @@
         summary,
         integrityStatus: result.integrity,
         media: state.selectedMedia || null,
+        notes: [],
         originData: {
           c2pa: result.c2pa,
           radiusMatch: 'Community cross-check is local to this device in the beta (no shared 1-mile database yet)'
@@ -1415,6 +1483,7 @@
       };
       saveState();
       renderAll();
+      openResultsPopup();
       showToast(`Scan complete! Used ${cost} coin(s). Remaining: ${state.user.coins}.`, 'success');
     }
 
@@ -1551,6 +1620,7 @@
           </div>
 
           ${p.media ? `<div>${mediaPreviewHtml(p.media, p.title)}</div>` : ''}
+          ${findingSocialHtml(p)}
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold uppercase">${escapeHtml(p.mediaType)}</span>
             <span class="font-bold text-indigo-700 flex items-center gap-1">
@@ -1854,6 +1924,87 @@
 
 
 
+
+    // ==================== RESULTS POPUP, COMMENTS & NOTES ====================
+    function botCommentForScan(scan) {
+      return scan.aiProbability >= 65
+        ? `Helper Bot: signals lean AI-generated (${scan.aiProbability}%). Ask the sender for the original file and check provenance before sharing.`
+        : scan.aiProbability >= 40
+          ? `Helper Bot: mixed signals (${scan.aiProbability}% AI likelihood). Compare with another source before trusting or forwarding.`
+          : `Helper Bot: signals lean authentic (${scan.aiProbability}% AI likelihood). Still verify the source for anything important.`;
+    }
+    function openResultsPopup() {
+      const scan = state.activeScan;
+      if (!scan) return;
+      document.getElementById('resultsSubtitle').textContent = `${scan.fileName} · ${scan.mediaType.toUpperCase()} · ${scan.timestamp}`;
+      document.getElementById('resultsMedia').innerHTML = mediaPreviewHtml(scan.media, scan.fileName);
+      const ai = scan.aiProbability;
+      const verdictEl = document.getElementById('resultsVerdict');
+      const aiInvolved = ai >= 50;
+      verdictEl.className = 'rounded-2xl p-4 text-center ' + (ai >= 65 ? 'bg-rose-50 border border-rose-200' : ai >= 40 ? 'bg-amber-50 border border-amber-200' : 'bg-teal-50 border border-teal-200');
+      verdictEl.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-widest ${ai >= 65 ? 'text-rose-600' : ai >= 40 ? 'text-amber-600' : 'text-teal-600'}">AI usage ${aiInvolved ? 'likely involved' : 'likely not involved'}</div>
+        <div class="text-xl font-extrabold text-slate-900 mt-1">${escapeHtml(scan.verdict)}</div>`;
+      document.getElementById('resultsAiPct').textContent = ai + '% AI';
+      const aiBar = document.getElementById('resultsAiBar');
+      aiBar.style.width = '0%';
+      aiBar.className = 'meter-anim h-full rounded-full ' + (ai >= 65 ? 'bg-rose-500' : ai >= 40 ? 'bg-amber-500' : 'bg-teal-500');
+      document.getElementById('resultsAccPct').textContent = scan.accuracyScore + '%';
+      const accBar = document.getElementById('resultsAccBar');
+      accBar.style.width = '0%';
+      document.getElementById('resultsSummary').textContent = scan.summary;
+      document.getElementById('resultsBotNote').innerHTML = state.profile.allowBotComments
+        ? `<div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-900"><strong>Aurora AI Helper Bot:</strong> ${escapeHtml(botCommentForScan(scan).replace('Helper Bot: ', ''))}</div>`
+        : '<div class="text-[11px] text-slate-400">Helper Bot comments are off in your profile permissions.</div>';
+      renderResultsNotes();
+      openModal('resultsModal');
+      requestAnimationFrame(() => setTimeout(() => { aiBar.style.width = ai + '%'; accBar.style.width = scan.accuracyScore + '%'; }, 60));
+    }
+    function renderResultsNotes() {
+      const scan = state.activeScan;
+      const el = document.getElementById('resultsNotes');
+      if (!el || !scan) return;
+      el.innerHTML = (scan.notes || []).length
+        ? scan.notes.map(n => `<div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs"><strong>${escapeHtml(n.author)}:</strong> ${escapeHtml(n.text)} <span class="text-slate-400">· ${escapeHtml(n.timestamp)}</span></div>`).join('')
+        : '<div class="text-[11px] text-slate-400">No notes yet.</div>';
+    }
+    function canInteract(post, kind) {
+      if (post.author === state.user.name) return true;
+      if (kind === 'comment') return post.allowComments !== false;
+      if (kind === 'note') return post.allowNotes !== false;
+      return true;
+    }
+    function findingSocialHtml(p) {
+      const comments = p.comments || [];
+      const notes = p.notes || [];
+      const isOwn = p.author === state.user.name;
+      return `<div class="space-y-2.5 pt-1">
+        ${isOwn ? `<div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <span class="font-extrabold text-slate-800">Permissions:</span>
+          <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-post-perm="allowComments" data-post-id="${p.id}" class="post-perm-toggle rounded text-indigo-600" ${p.allowComments !== false ? 'checked' : ''} /> Member comments</label>
+          <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-post-perm="allowNotes" data-post-id="${p.id}" class="post-perm-toggle rounded text-indigo-600" ${p.allowNotes !== false ? 'checked' : ''} /> Member notes</label>
+          <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-post-perm="allowBot" data-post-id="${p.id}" class="post-perm-toggle rounded text-indigo-600" ${p.allowBot !== false ? 'checked' : ''} /> Helper Bot</label>
+        </div>` : ''}
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide">Comments (${comments.length})</div>
+          <div class="space-y-1.5 mt-1.5">
+            ${comments.map(c => `<div class="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs"><button type="button" data-profile-author="${escapeHtml(c.author)}" class="profile-author-btn font-bold text-slate-800 hover:text-indigo-600 hover:underline">${escapeHtml(c.author)}</button> <span class="text-slate-600">${escapeHtml(c.text)}</span> <span class="text-slate-400">· ${escapeHtml(c.timestamp)}</span></div>`).join('') || '<div class="text-[11px] text-slate-400">No comments yet.</div>'}
+          </div>
+          ${canInteract(p, 'comment')
+            ? `<form data-comment-form="${p.id}" class="comment-form flex gap-2 mt-2"><input type="text" maxlength="300" placeholder="Write a comment..." class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" /><button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Comment</button></form>`
+            : '<div class="text-[11px] text-slate-400 mt-1.5">Comments are turned off for this post by its owner.</div>'}
+        </div>
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide">Notes (${notes.length})</div>
+          <div class="space-y-1.5 mt-1.5">
+            ${notes.map(n => `<div class="rounded-lg bg-amber-50/70 border border-amber-100 px-3 py-2 text-xs"><button type="button" data-profile-author="${escapeHtml(n.author)}" class="profile-author-btn font-bold text-slate-800 hover:text-indigo-600 hover:underline">${escapeHtml(n.author)}</button> <span class="text-slate-600">${escapeHtml(n.text)}</span> <span class="text-slate-400">· ${escapeHtml(n.timestamp)}</span></div>`).join('') || '<div class="text-[11px] text-slate-400">No notes yet.</div>'}
+          </div>
+          ${canInteract(p, 'note')
+            ? `<form data-note-form="${p.id}" class="note-form flex gap-2 mt-2"><input type="text" maxlength="300" placeholder="Add a note to this inquiry..." class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" /><button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">Add note</button></form>`
+            : '<div class="text-[11px] text-slate-400 mt-1.5">Notes are turned off for this post by its owner.</div>'}
+        </div>
+      </div>`;
+    }
+
     // ==================== MEDIA PREVIEW / PLAYBACK ====================
     function captureSelectedMedia(file) {
       if (!file) { state.selectedMedia = null; return; }
@@ -1947,6 +2098,9 @@
       document.getElementById('profilePronounsCustom').value = pr.pronounsCustom || '';
       document.getElementById('profilePublicToggle').checked = pr.visibility === 'public';
       document.getElementById('profileApproveToggle').checked = !!pr.approveMessages;
+      const auc = document.getElementById('profileAllowUserComments'); if (auc) auc.checked = pr.allowUserComments !== false;
+      const aun = document.getElementById('profileAllowUserNotes'); if (aun) aun.checked = pr.allowUserNotes !== false;
+      const abc = document.getElementById('profileAllowBotComments'); if (abc) abc.checked = pr.allowBotComments !== false;
       document.getElementById('profileAvatarPreview').src = avatarSrc(pr.avatar);
       document.getElementById('profileNamePreview').textContent = pr.displayName || 'You';
       document.getElementById('defaultAvatarGrid').innerHTML = Array.from({ length: 12 }, (_, i) =>
@@ -2195,7 +2349,7 @@
           id: 'f-' + Date.now(), author: state.user.name, isBot: false,
           mediaType: s.mediaType, accuracyScore: s.accuracyScore,
           distanceMiles: 'This device', timestamp: 'Just now',
-          title: s.verdict, summary: s.summary, sourceRef: 'Member Verification', media: s.media || null
+          title: s.verdict, summary: s.summary, sourceRef: 'Member Verification', media: s.media || null, comments: (state.profile.allowBotComments ? [{ author: 'Aurora AI Helper Bot', text: botCommentForScan(s), timestamp: 'Just now' }] : []), notes: (s.notes || []), allowComments: state.profile.allowUserComments !== false, allowNotes: state.profile.allowUserNotes !== false, allowBot: state.profile.allowBotComments !== false, createdAt: Date.now()
         });
         saveState(); setView('forum'); setForumTab('findings');
         showToast('Finding posted to your local feed.', 'success');
@@ -2216,7 +2370,7 @@
           mediaType: document.getElementById('findingMediaSelect').value,
           accuracyScore: Math.max(1, Math.min(100, Number(document.getElementById('findingAccuracyInput').value) || 50)),
           distanceMiles: 'This device', timestamp: 'Just now',
-          title, summary, sourceRef: 'Member Verification'
+          title, summary, sourceRef: 'Member Verification', comments: [], notes: [], allowComments: state.profile.allowUserComments !== false, allowNotes: state.profile.allowUserNotes !== false, allowBot: state.profile.allowBotComments !== false, createdAt: Date.now()
         });
         saveState(); closeAllModals(); renderForum();
         showToast('Finding published to your local feed.', 'success');
@@ -2451,11 +2605,56 @@
         }
       });
 
+      document.addEventListener('change', (e) => {
+        const perm = e.target.closest('.post-perm-toggle');
+        if (!perm) return;
+        const post = state.findingsPosts.find(x => x.id === perm.dataset.postId);
+        if (post) {
+          post[perm.dataset.postPerm] = perm.checked;
+          if (perm.dataset.postPerm === 'allowBot' && perm.checked && !(post.comments || []).some(c => c.author === 'Aurora AI Helper Bot')) {
+            post.comments = post.comments || [];
+            post.comments.push({ author: 'Aurora AI Helper Bot', text: 'Helper Bot: thanks for sharing this inquiry. View/play the media above and check the signals before forwarding.', timestamp: 'Just now' });
+          }
+          saveState(); renderAll();
+          showToast('Post permissions updated.', 'success');
+        }
+      });
+
       // Delegated reply forms
       document.addEventListener('submit', (e) => {
         const form = e.target.closest('.reply-form');
-        if (!form) return;
         e.preventDefault();
+        const commentForm = e.target.closest('.comment-form');
+        if (commentForm) {
+          e.preventDefault();
+          const input = commentForm.querySelector('input');
+          const text = input.value.trim();
+          if (!text) return;
+          const post = state.findingsPosts.find(x => x.id === commentForm.dataset.commentForm);
+          if (post && canInteract(post, 'comment')) {
+            post.comments = post.comments || [];
+            post.comments.push({ author: state.user.name, text, timestamp: 'Just now' });
+            saveState(); renderAll();
+            showToast('Comment posted — visible right away.', 'success');
+          }
+          return;
+        }
+        const noteForm = e.target.closest('.note-form');
+        if (noteForm) {
+          e.preventDefault();
+          const input = noteForm.querySelector('input');
+          const text = input.value.trim();
+          if (!text) return;
+          const post = state.findingsPosts.find(x => x.id === noteForm.dataset.noteForm);
+          if (post && canInteract(post, 'note')) {
+            post.notes = post.notes || [];
+            post.notes.push({ author: state.user.name, text, timestamp: 'Just now' });
+            saveState(); renderAll();
+            showToast('Note added.', 'success');
+          }
+          return;
+        }
+        if (!form) return;
         const input = form.querySelector('input');
         const text = input.value.trim();
         if (!text) return;
@@ -2502,6 +2701,9 @@
         pr.pronounsCustom = document.getElementById('profilePronounsCustom').value.trim();
         pr.visibility = document.getElementById('profilePublicToggle').checked ? 'public' : 'private';
         pr.approveMessages = document.getElementById('profileApproveToggle').checked;
+        pr.allowUserComments = document.getElementById('profileAllowUserComments').checked;
+        pr.allowUserNotes = document.getElementById('profileAllowUserNotes').checked;
+        pr.allowBotComments = document.getElementById('profileAllowBotComments').checked;
         state.user.name = pr.displayName;
         saveState(); renderAll();
         showToast(`Profile saved (${pr.visibility}).`, 'success');
@@ -2550,6 +2752,21 @@
           closeAllModals();
           inboxTab = 'inbox'; setView('inbox');
         }
+      });
+
+      document.getElementById('viewResultsBtn').addEventListener('click', openResultsPopup);
+      document.getElementById('resultsSaveBtn').addEventListener('click', () => document.getElementById('saveHistoryBtn').click());
+      document.getElementById('resultsPostBtn').addEventListener('click', () => { closeAllModals(); document.getElementById('shareFindingBtn').click(); });
+      document.getElementById('resultsNoteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('resultsNoteInput');
+        const text = input.value.trim();
+        if (!text || !state.activeScan) return;
+        state.activeScan.notes = state.activeScan.notes || [];
+        state.activeScan.notes.push({ author: state.user.name, text, timestamp: 'Just now' });
+        input.value = '';
+        saveState(); renderResultsNotes();
+        showToast('Note added to your result.', 'success');
       });
 
       // Init
